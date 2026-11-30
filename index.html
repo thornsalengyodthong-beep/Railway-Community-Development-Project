@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>🚂 โครงการแก้ไขปัญหาที่อยู่อาศัยผู้มีรายได้น้อย - ระบบราง (Interactive Map)</title>
     
     <!-- Leaflet CSS -->
@@ -57,10 +57,59 @@
             position: relative;
         }
         
-        /* Control Panel */
+        /* ============================================ */
+        /* TOGGLE BUTTONS - ปุ่มซ่อน/แสดง Panel         */
+        /* ============================================ */
+        .toggle-btn {
+            position: absolute;
+            z-index: 1001;
+            background: white;
+            border: 2px solid #1e3c72;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            color: #1e3c72;
+        }
+        
+        .toggle-btn:hover {
+            background: #1e3c72;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .toggle-btn.active {
+            background: #1e3c72;
+            color: white;
+        }
+        
+        #toggleControlBtn {
+            top: 10px;
+            left: 10px;
+        }
+        
+        #toggleStatsBtn {
+            bottom: 20px;
+            left: 10px;
+        }
+        
+        #toggleLegendBtn {
+            bottom: 20px;
+            right: 10px;
+        }
+        
+        /* ============================================ */
+        /* Control Panel - ปรับให้ซ่อน/แสดงได้           */
+        /* ============================================ */
         .control-panel {
             position: absolute;
-            top: 10px;
+            top: 65px;
             left: 10px;
             z-index: 1000;
             background: white;
@@ -68,9 +117,17 @@
             border-radius: 8px;
             box-shadow: 0 2px 15px rgba(0,0,0,0.2);
             max-width: 280px;
-            max-height: calc(100vh - 100px);
+            max-height: calc(100vh - 150px);
             overflow-y: auto;
             font-size: 12px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform-origin: top left;
+        }
+        
+        .control-panel.hidden {
+            transform: translateX(-320px);
+            opacity: 0;
+            pointer-events: none;
         }
         
         .control-panel::-webkit-scrollbar {
@@ -159,10 +216,12 @@
         .btn-danger { background: #dc3545; color: white; }
         .btn-info { background: #17a2b8; color: white; }
         
-        /* Statistics Panel */
+        /* ============================================ */
+        /* Statistics Panel - ปรับให้ซ่อน/แสดงได้        */
+        /* ============================================ */
         .stats-panel {
             position: absolute;
-            bottom: 20px;
+            bottom: 75px;
             left: 10px;
             z-index: 1000;
             background: white;
@@ -171,6 +230,14 @@
             box-shadow: 0 2px 15px rgba(0,0,0,0.2);
             min-width: 240px;
             font-size: 12px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform-origin: bottom left;
+        }
+        
+        .stats-panel.hidden {
+            transform: translateY(200px);
+            opacity: 0;
+            pointer-events: none;
         }
         
         .stats-panel h3 {
@@ -214,10 +281,12 @@
             border: 1px solid rgba(0,0,0,0.1);
         }
         
-        /* Legend */
+        /* ============================================ */
+        /* Legend - ปรับให้ซ่อน/แสดงได้                  */
+        /* ============================================ */
         .legend {
             position: absolute;
-            bottom: 20px;
+            bottom: 75px;
             right: 10px;
             z-index: 1000;
             background: white;
@@ -226,6 +295,14 @@
             box-shadow: 0 2px 15px rgba(0,0,0,0.2);
             font-size: 11px;
             max-width: 200px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform-origin: bottom right;
+        }
+        
+        .legend.hidden {
+            transform: translateY(200px);
+            opacity: 0;
+            pointer-events: none;
         }
         
         .legend h4 {
@@ -431,12 +508,6 @@
             margin-top: 15px;
         }
         
-        @media (max-width: 768px) {
-            .chart-container { grid-template-columns: 1fr; }
-            .control-panel { max-width: 240px; font-size: 11px; }
-            .stats-panel { min-width: 200px; }
-        }
-        
         .chart-box {
             border: 1px solid #ddd;
             padding: 12px;
@@ -538,6 +609,53 @@
             color: white;
             margin-left: 5px;
         }
+        
+        /* ============================================ */
+        /* 📱 MOBILE RESPONSIVE - ปรับสำหรับมือถือ       */
+        /* ============================================ */
+        @media (max-width: 768px) {
+            #header h1 { font-size: 14px; }
+            #header p { font-size: 10px; }
+            
+            .control-panel {
+                max-width: 85vw;
+                max-height: 70vh;
+                font-size: 11px;
+            }
+            
+            .stats-panel {
+                min-width: 200px;
+                font-size: 11px;
+            }
+            
+            .legend {
+                max-width: 160px;
+                font-size: 10px;
+            }
+            
+            .chart-container { grid-template-columns: 1fr; }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 15px;
+            }
+            
+            /* ปุ่ม Toggle ใหญ่ขึ้นสำหรับมือถือ */
+            .toggle-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+                box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+            }
+        }
+        
+        /* ซ่อน Mini Map บนมือถือเพื่อประหยัดพื้นที่ */
+        @media (max-width: 768px) {
+            .leaflet-control-minimap {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -557,8 +675,15 @@
     <!-- Map Container -->
     <div id="map"></div>
 
+    <!-- ============================================ -->
+    <!-- ปุ่ม Toggle สำหรับซ่อน/แสดง Panel ทั้ง 3 ตัว  -->
+    <!-- ============================================ -->
+    <button class="toggle-btn" id="toggleControlBtn" title="ซ่อน/แสดง ตัวกรอง">☰</button>
+    <button class="toggle-btn" id="toggleStatsBtn" title="ซ่อน/แสดง สถิติ">📊</button>
+    <button class="toggle-btn" id="toggleLegendBtn" title="ซ่อน/แสดง คำอธิบาย">🎨</button>
+
     <!-- Control Panel -->
-    <div class="control-panel">
+    <div class="control-panel" id="controlPanel">
         <h3>🔍 ค้นหาและกรองข้อมูล</h3>
         
         <div class="filter-group">
@@ -640,8 +765,8 @@
     </div>
 
     <!-- Statistics Panel -->
-    <div class="stats-panel">
-        <h3>📊 สถิติภาพรวม (ข้อมูลจริง 15 ชุมชนตัวอย่าง)</h3>
+    <div class="stats-panel" id="statsPanel">
+        <h3>📊 สถิติภาพรวม (15 ชุมชนตัวอย่าง)</h3>
         <div class="stat-row">
             <span class="stat-label"><span class="color-dot" style="background:#28a745;"></span> 🟢 ใกล้เสร็จ (≥70%)</span>
             <span class="stat-value" id="statCompleted">0</span>
@@ -674,7 +799,7 @@
     </div>
 
     <!-- Legend -->
-    <div class="legend">
+    <div class="legend" id="legendPanel">
         <h4>🎨 สัญลักษณ์สี</h4>
         <div class="legend-item"><span class="color-dot" style="background:#28a745;"></span> 🟢 ใกล้เสร็จ (≥70%)</div>
         <div class="legend-item"><span class="color-dot" style="background:#007bff;"></span> 🔵 กำลังก่อสร้าง (30-69%)</div>
@@ -724,420 +849,21 @@
                 sample_communities: 15
             },
             communities: [
-                // ===== ภาคใต้ (8 ชุมชน) =====
-                {
-                    id: "C001",
-                    name: "ชุมชนริมทางรถไฟหาดใหญ่",
-                    province: "สงขลา",
-                    district: "อำเภอหาดใหญ่",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 300,
-                    completed_households: 240,
-                    progress_percent: 80,
-                    budget_used: 9000000,
-                    budget_total: 11250000,
-                    year_start: 2567,
-                    year_target: 2570,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางสาวสุภาพร ใจดี",
-                    phone: "088-777-8888",
-                    cooperative_name: "สหกรณ์เคหสถานหาดใหญ่",
-                    notes: "ก่อสร้างเฟส 2 เสร็จ 80%",
-                    lat: 7.0065505891613755,
-                    lng: 100.46753104535951,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C002",
-                    name: "ชุมชนริมทางสุไหงโก-ลก",
-                    province: "นราธิวาส",
-                    district: "อำเภอสุไหงโก-ลก",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 120,
-                    completed_households: 10,
-                    progress_percent: 8,
-                    budget_used: 500000,
-                    budget_total: 3600000,
-                    year_start: 2568,
-                    year_target: 2570,
-                    status: "ยังไม่ดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางสาวฟาตีมา ยะลา",
-                    phone: "089-876-5432",
-                    cooperative_name: "สหกรณ์เคหสถานสุไหงโก-ลก",
-                    notes: "รอการอนุมัติสินเชื่อ",
-                    lat: 6.024537159711562,
-                    lng: 101.96314899998703,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: null
-                    }
-                },
-                {
-                    id: "C003",
-                    name: "ชุมชนริมทางรถไฟประจวบคีรีขันธ์",
-                    province: "ประจวบคีรีขันธ์",
-                    district: "อำเภอเมืองประจวบคีรีขันธ์",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 100,
-                    completed_households: 100,
-                    progress_percent: 100,
-                    budget_used: 5000000,
-                    budget_total: 5000000,
-                    year_start: 2566,
-                    year_target: 2568,
-                    status: "ดำเนินการแล้ว",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายอนุชา รักไทย",
-                    phone: "089-999-0000",
-                    cooperative_name: "สหกรณ์เคหสถานภูเก็ต",
-                    notes: "เสร็จสมบูรณ์",
-                    lat: 12.540947471045085,
-                    lng: 99.96102047859567,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C004",
-                    name: "ชุมชนริมทางรถไฟตรัง",
-                    province: "ตรัง",
-                    district: "อำเภอเมืองตรัง",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 150,
-                    completed_households: 90,
-                    progress_percent: 60,
-                    budget_used: 4500000,
-                    budget_total: 7500000,
-                    year_start: 2567,
-                    year_target: 2569,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายสมศักดิ์ ภูมิใจ",
-                    phone: "082-222-4444",
-                    cooperative_name: "สหกรณ์เคหสถานตรัง",
-                    notes: "ก่อสร้าง 60%",
-                    lat: 7.55481875869134,
-                    lng: 99.6038086134882,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C005",
-                    name: "ชุมชนริมทางรถไฟสุราษฎร์ธานี",
-                    province: "สุราษฎร์ธานี",
-                    district: "อำเภอเมืองสุราษฎร์ธานี",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 200,
-                    completed_households: 200,
-                    progress_percent: 100,
-                    budget_used: 8000000,
-                    budget_total: 8000000,
-                    year_start: 2566,
-                    year_target: 2568,
-                    status: "ดำเนินการแล้ว",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางวรรณา สุขใจ",
-                    phone: "081-111-3333",
-                    cooperative_name: "สหกรณ์เคหสถานสุราษฎร์ธานี",
-                    notes: "เสร็จสมบูรณ์",
-                    lat: 9.102779871757168,
-                    lng: 99.23146555804328,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C006",
-                    name: "ชุมชนริมทางรถไฟพัทลุง",
-                    province: "พัทลุง",
-                    district: "อำเภอเมืองพัทลุง",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 80,
-                    completed_households: 20,
-                    progress_percent: 25,
-                    budget_used: 1200000,
-                    budget_total: 4800000,
-                    year_start: 2568,
-                    year_target: 2570,
-                    status: "ยังไม่ดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายประเสริฐ มั่นคง",
-                    phone: "087-555-6666",
-                    cooperative_name: "สหกรณ์เคหสถานพัทลุง",
-                    notes: "ล่าช้ากว่าแผน",
-                    lat: 7.622162372378053,
-                    lng: 100.08573994141656,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: null
-                    }
-                },
-                {
-                    id: "C007",
-                    name: "ชุมชนริมทางรถไฟทุ่งสง",
-                    province: "นครศรีธรรมราช",
-                    district: "อำเภอทุ่งสง",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 180,
-                    completed_households: 126,
-                    progress_percent: 70,
-                    budget_used: 6300000,
-                    budget_total: 9000000,
-                    year_start: 2567,
-                    year_target: 2569,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางสมพร ใจบุญ",
-                    phone: "086-333-4444",
-                    cooperative_name: "สหกรณ์เคหสถานนครศรีธรรมราช",
-                    notes: "ใกล้เสร็จ",
-                    lat: 8.169314638699626,
-                    lng: 99.68138620291592,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C008",
-                    name: "ชุมชนริมทางรถไฟยะลา",
-                    province: "ยะลา",
-                    district: "อำเภอเมืองยะลา",
-                    region: "ภาคใต้",
-                    railway_line: "สายใต้",
-                    target_households: 90,
-                    completed_households: 0,
-                    progress_percent: 0,
-                    budget_used: 0,
-                    budget_total: 2700000,
-                    year_start: 2569,
-                    year_target: 2570,
-                    status: "ยังไม่ดำเนินการ",
-                    approval_status: "ยังไม่ได้รับอนุมัติ",
-                    contact_person: "นายวิชัย เจริญสุข",
-                    phone: "085-111-2222",
-                    cooperative_name: "รอจัดตั้ง",
-                    notes: "ยังไม่ได้รับอนุมัติ",
-                    lat: 6.55816543449029,
-                    lng: 101.29411838444507,
-                    photos: {
-                        before: null,
-                        after: null
-                    }
-                },
-                
-                // ===== กรุงเทพฯ ปริมณฑลและตะวันออก (3 ชุมชน) =====
-                {
-                    id: "C009",
-                    name: "ชุมชนริมทางรถไฟมักกะสัน",
-                    province: "กรุงเทพมหานคร",
-                    district: "เขตห้วยขวาง",
-                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
-                    railway_line: "สายตะวันออก",
-                    target_households: 250,
-                    completed_households: 150,
-                    progress_percent: 60,
-                    budget_used: 4500000,
-                    budget_total: 7500000,
-                    year_start: 2567,
-                    year_target: 2569,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายสมชาย ใจดี",
-                    phone: "081-234-5678",
-                    cooperative_name: "สหกรณ์เคหสถานมักกะสัน",
-                    notes: "อยู่ระหว่างก่อสร้างเฟส 2",
-                    lat: 13.752116401112733,
-                    lng: 100.55242304997999,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C010",
-                    name: "ชุมชนริมทางรถไฟชลบุรี",
-                    province: "ชลบุรี",
-                    district: "อำเภอเมืองชลบุรี",
-                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
-                    railway_line: "สายตะวันออก",
-                    target_households: 180,
-                    completed_households: 180,
-                    progress_percent: 100,
-                    budget_used: 7200000,
-                    budget_total: 7200000,
-                    year_start: 2566,
-                    year_target: 2568,
-                    status: "ดำเนินการแล้ว",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางสาวพิมพ์ใจ ดีงาม",
-                    phone: "083-333-5555",
-                    cooperative_name: "สหกรณ์เคหสถานชลบุรี",
-                    notes: "เสร็จสมบูรณ์",
-                    lat: 13.340554586485492,
-                    lng: 100.99746499232928,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C011",
-                    name: "ชุมชนริมทางรถไฟฉะเชิงเทรา",
-                    province: "ฉะเชิงเทรา",
-                    district: "อำเภอเมืองฉะเชิงเทรา",
-                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
-                    railway_line: "สายตะวันออก",
-                    target_households: 120,
-                    completed_households: 36,
-                    progress_percent: 30,
-                    budget_used: 1800000,
-                    budget_total: 6000000,
-                    year_start: 2568,
-                    year_target: 2570,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายอนุชา รักไทย",
-                    phone: "089-999-1111",
-                    cooperative_name: "สหกรณ์เคหสถานฉะเชิงเทรา",
-                    notes: "เริ่มก่อสร้าง",
-                    lat: 13.69550424360696,
-                    lng: 101.05793493097147,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: null
-                    }
-                },
-                
-                // ===== ภาคอีสาน (2 ชุมชน) =====
-                {
-                    id: "C012",
-                    name: "ชุมชนริมทางรถไฟขอนแก่น",
-                    province: "ขอนแก่น",
-                    district: "อำเภอเมืองขอนแก่น",
-                    region: "ภาคตะวันออกเฉียงเหนือ",
-                    railway_line: "สายอีสาน",
-                    target_households: 150,
-                    completed_households: 90,
-                    progress_percent: 60,
-                    budget_used: 4500000,
-                    budget_total: 7500000,
-                    year_start: 2567,
-                    year_target: 2569,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นางสมพร ใจบุญ",
-                    phone: "086-333-4444",
-                    cooperative_name: "สหกรณ์เคหสถานขอนแก่น",
-                    notes: "กำลังก่อสร้างเฟส 2",
-                    lat: 16.425773181640462,
-                    lng: 102.82583922615062,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                {
-                    id: "C013",
-                    name: "ชุมชนริมทางรถไฟนครราชสีมา",
-                    province: "นครราชสีมา",
-                    district: "อำเภอเมืองนครราชสีมา",
-                    region: "ภาคตะวันออกเฉียงเหนือ",
-                    railway_line: "สายอีสาน",
-                    target_households: 200,
-                    completed_households: 200,
-                    progress_percent: 100,
-                    budget_used: 6000000,
-                    budget_total: 6000000,
-                    year_start: 2566,
-                    year_target: 2568,
-                    status: "ดำเนินการแล้ว",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายประเสริฐ มั่นคง",
-                    phone: "087-555-6666",
-                    cooperative_name: "สหกรณ์เคหสถานโคราช",
-                    notes: "โครงการเสร็จสมบูรณ์",
-                    lat: 14.972212177151759,
-                    lng: 102.08117867756474,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                
-                // ===== ภาคกลางและตะวันตก (1 ชุมชน) =====
-                {
-                    id: "C014",
-                    name: "ชุมชนริมทางรถไฟนครปฐม",
-                    province: "นครปฐม",
-                    district: "อำเภอเมืองนครปฐม",
-                    region: "ภาคกลางและตะวันตก",
-                    railway_line: "สายใต้",
-                    target_households: 120,
-                    completed_households: 80,
-                    progress_percent: 67,
-                    budget_used: 3600000,
-                    budget_total: 5400000,
-                    year_start: 2567,
-                    year_target: 2569,
-                    status: "กำลังดำเนินการ",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายสมศักดิ์ ภูมิใจ",
-                    phone: "082-222-4444",
-                    cooperative_name: "สหกรณ์เคหสถานนครปฐม",
-                    notes: "ก่อสร้าง 67%",
-                    lat: 13.824312478272164,
-                    lng: 100.05914094574347,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                },
-                
-                // ===== ภาคเหนือ (1 ชุมชน) =====
-                {
-                    id: "C015",
-                    name: "ชุมชนริมทางรถไฟเชียงใหม่",
-                    province: "เชียงใหม่",
-                    district: "อำเภอเมืองเชียงใหม่",
-                    region: "ภาคเหนือ",
-                    railway_line: "สายเหนือ",
-                    target_households: 80,
-                    completed_households: 60,
-                    progress_percent: 75,
-                    budget_used: 2400000,
-                    budget_total: 3200000,
-                    year_start: 2566,
-                    year_target: 2568,
-                    status: "ดำเนินการแล้ว",
-                    approval_status: "ได้รับการอนุมัติแล้ว",
-                    contact_person: "นายวิชัย เจริญสุข",
-                    phone: "085-111-2222",
-                    cooperative_name: "สหกรณ์เคหสถานเชียงใหม่",
-                    notes: "เสร็จสิ้นเฟส 1",
-                    lat: 18.783485635693538,
-                    lng: 99.01756264284201,
-                    photos: {
-                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
-                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
-                    }
-                }
+                {id:"C001",name:"ชุมชนริมทางรถไฟหาดใหญ่",province:"สงขลา",district:"อำเภอหาดใหญ่",region:"ภาคใต้",railway_line:"สายใต้",target_households:300,completed_households:240,progress_percent:80,budget_used:9000000,budget_total:11250000,year_start:2567,year_target:2570,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางสาวสุภาพร ใจดี",phone:"088-777-8888",cooperative_name:"สหกรณ์เคหสถานหาดใหญ่",notes:"ก่อสร้างเฟส 2 เสร็จ 80%",lat:7.0065505891613755,lng:100.46753104535951,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C002",name:"ชุมชนริมทางสุไหงโก-ลก",province:"นราธิวาส",district:"อำเภอสุไหงโก-ลก",region:"ภาคใต้",railway_line:"สายใต้",target_households:120,completed_households:10,progress_percent:8,budget_used:500000,budget_total:3600000,year_start:2568,year_target:2570,status:"ยังไม่ดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางสาวฟาตีมา ยะลา",phone:"089-876-5432",cooperative_name:"สหกรณ์เคหสถานสุไหงโก-ลก",notes:"รอการอนุมัติสินเชื่อ",lat:6.024537159711562,lng:101.96314899998703,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:null}},
+                {id:"C003",name:"ชุมชนริมทางรถไฟประจวบคีรีขันธ์",province:"ประจวบคีรีขันธ์",district:"อำเภอเมืองประจวบคีรีขันธ์",region:"ภาคใต้",railway_line:"สายใต้",target_households:100,completed_households:100,progress_percent:100,budget_used:5000000,budget_total:5000000,year_start:2566,year_target:2568,status:"ดำเนินการแล้ว",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายอนุชา รักไทย",phone:"089-999-0000",cooperative_name:"สหกรณ์เคหสถานภูเก็ต",notes:"เสร็จสมบูรณ์",lat:12.540947471045085,lng:99.96102047859567,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C004",name:"ชุมชนริมทางรถไฟตรัง",province:"ตรัง",district:"อำเภอเมืองตรัง",region:"ภาคใต้",railway_line:"สายใต้",target_households:150,completed_households:90,progress_percent:60,budget_used:4500000,budget_total:7500000,year_start:2567,year_target:2569,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายสมศักดิ์ ภูมิใจ",phone:"082-222-4444",cooperative_name:"สหกรณ์เคหสถานตรัง",notes:"ก่อสร้าง 60%",lat:7.55481875869134,lng:99.6038086134882,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C005",name:"ชุมชนริมทางรถไฟสุราษฎร์ธานี",province:"สุราษฎร์ธานี",district:"อำเภอเมืองสุราษฎร์ธานี",region:"ภาคใต้",railway_line:"สายใต้",target_households:200,completed_households:200,progress_percent:100,budget_used:8000000,budget_total:8000000,year_start:2566,year_target:2568,status:"ดำเนินการแล้ว",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางวรรณา สุขใจ",phone:"081-111-3333",cooperative_name:"สหกรณ์เคหสถานสุราษฎร์ธานี",notes:"เสร็จสมบูรณ์",lat:9.102779871757168,lng:99.23146555804328,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C006",name:"ชุมชนริมทางรถไฟพัทลุง",province:"พัทลุง",district:"อำเภอเมืองพัทลุง",region:"ภาคใต้",railway_line:"สายใต้",target_households:80,completed_households:20,progress_percent:25,budget_used:1200000,budget_total:4800000,year_start:2568,year_target:2570,status:"ยังไม่ดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายประเสริฐ มั่นคง",phone:"087-555-6666",cooperative_name:"สหกรณ์เคหสถานพัทลุง",notes:"ล่าช้ากว่าแผน",lat:7.622162372378053,lng:100.08573994141656,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:null}},
+                {id:"C007",name:"ชุมชนริมทางรถไฟทุ่งสง",province:"นครศรีธรรมราช",district:"อำเภอทุ่งสง",region:"ภาคใต้",railway_line:"สายใต้",target_households:180,completed_households:126,progress_percent:70,budget_used:6300000,budget_total:9000000,year_start:2567,year_target:2569,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางสมพร ใจบุญ",phone:"086-333-4444",cooperative_name:"สหกรณ์เคหสถานนครศรีธรรมราช",notes:"ใกล้เสร็จ",lat:8.169314638699626,lng:99.68138620291592,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C008",name:"ชุมชนริมทางรถไฟยะลา",province:"ยะลา",district:"อำเภอเมืองยะลา",region:"ภาคใต้",railway_line:"สายใต้",target_households:90,completed_households:0,progress_percent:0,budget_used:0,budget_total:2700000,year_start:2569,year_target:2570,status:"ยังไม่ดำเนินการ",approval_status:"ยังไม่ได้รับอนุมัติ",contact_person:"นายวิชัย เจริญสุข",phone:"085-111-2222",cooperative_name:"รอจัดตั้ง",notes:"ยังไม่ได้รับอนุมัติ",lat:6.55816543449029,lng:101.29411838444507,photos:{before:null,after:null}},
+                {id:"C009",name:"ชุมชนริมทางรถไฟมักกะสัน",province:"กรุงเทพมหานคร",district:"เขตห้วยขวาง",region:"กรุงเทพฯ ปริมณฑลและตะวันออก",railway_line:"สายตะวันออก",target_households:250,completed_households:150,progress_percent:60,budget_used:4500000,budget_total:7500000,year_start:2567,year_target:2569,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายสมชาย ใจดี",phone:"081-234-5678",cooperative_name:"สหกรณ์เคหสถานมักกะสัน",notes:"อยู่ระหว่างก่อสร้างเฟส 2",lat:13.752116401112733,lng:100.55242304997999,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C010",name:"ชุมชนริมทางรถไฟชลบุรี",province:"ชลบุรี",district:"อำเภอเมืองชลบุรี",region:"กรุงเทพฯ ปริมณฑลและตะวันออก",railway_line:"สายตะวันออก",target_households:180,completed_households:180,progress_percent:100,budget_used:7200000,budget_total:7200000,year_start:2566,year_target:2568,status:"ดำเนินการแล้ว",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางสาวพิมพ์ใจ ดีงาม",phone:"083-333-5555",cooperative_name:"สหกรณ์เคหสถานชลบุรี",notes:"เสร็จสมบูรณ์",lat:13.340554586485492,lng:100.99746499232928,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C011",name:"ชุมชนริมทางรถไฟฉะเชิงเทรา",province:"ฉะเชิงเทรา",district:"อำเภอเมืองฉะเชิงเทรา",region:"กรุงเทพฯ ปริมณฑลและตะวันออก",railway_line:"สายตะวันออก",target_households:120,completed_households:36,progress_percent:30,budget_used:1800000,budget_total:6000000,year_start:2568,year_target:2570,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายอนุชา รักไทย",phone:"089-999-1111",cooperative_name:"สหกรณ์เคหสถานฉะเชิงเทรา",notes:"เริ่มก่อสร้าง",lat:13.69550424360696,lng:101.05793493097147,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:null}},
+                {id:"C012",name:"ชุมชนริมทางรถไฟขอนแก่น",province:"ขอนแก่น",district:"อำเภอเมืองขอนแก่น",region:"ภาคตะวันออกเฉียงเหนือ",railway_line:"สายอีสาน",target_households:150,completed_households:90,progress_percent:60,budget_used:4500000,budget_total:7500000,year_start:2567,year_target:2569,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นางสมพร ใจบุญ",phone:"086-333-4444",cooperative_name:"สหกรณ์เคหสถานขอนแก่น",notes:"กำลังก่อสร้างเฟส 2",lat:16.425773181640462,lng:102.82583922615062,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C013",name:"ชุมชนริมทางรถไฟนครราชสีมา",province:"นครราชสีมา",district:"อำเภอเมืองนครราชสีมา",region:"ภาคตะวันออกเฉียงเหนือ",railway_line:"สายอีสาน",target_households:200,completed_households:200,progress_percent:100,budget_used:6000000,budget_total:6000000,year_start:2566,year_target:2568,status:"ดำเนินการแล้ว",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายประเสริฐ มั่นคง",phone:"087-555-6666",cooperative_name:"สหกรณ์เคหสถานโคราช",notes:"โครงการเสร็จสมบูรณ์",lat:14.972212177151759,lng:102.08117867756474,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C014",name:"ชุมชนริมทางรถไฟนครปฐม",province:"นครปฐม",district:"อำเภอเมืองนครปฐม",region:"ภาคกลางและตะวันตก",railway_line:"สายใต้",target_households:120,completed_households:80,progress_percent:67,budget_used:3600000,budget_total:5400000,year_start:2567,year_target:2569,status:"กำลังดำเนินการ",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายสมศักดิ์ ภูมิใจ",phone:"082-222-4444",cooperative_name:"สหกรณ์เคหสถานนครปฐม",notes:"ก่อสร้าง 67%",lat:13.824312478272164,lng:100.05914094574347,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}},
+                {id:"C015",name:"ชุมชนริมทางรถไฟเชียงใหม่",province:"เชียงใหม่",district:"อำเภอเมืองเชียงใหม่",region:"ภาคเหนือ",railway_line:"สายเหนือ",target_households:80,completed_households:60,progress_percent:75,budget_used:2400000,budget_total:3200000,year_start:2566,year_target:2568,status:"ดำเนินการแล้ว",approval_status:"ได้รับการอนุมัติแล้ว",contact_person:"นายวิชัย เจริญสุข",phone:"085-111-2222",cooperative_name:"สหกรณ์เคหสถานเชียงใหม่",notes:"เสร็จสิ้นเฟส 1",lat:18.783485635693538,lng:99.01756264284201,photos:{before:"https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",after:"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"}}
             ]
         };
 
@@ -1156,6 +882,33 @@
         const yearlyTargets = {
             2566: 939, 2567: 3480, 2568: 5977, 2569: 3809, 2570: 12879
         };
+
+        // ============================================
+        // 📱 ฟังก์ชัน Toggle ซ่อน/แสดง Panel
+        // ============================================
+        function togglePanel(panelId, btnId) {
+            const panel = document.getElementById(panelId);
+            const btn = document.getElementById(btnId);
+            panel.classList.toggle('hidden');
+            btn.classList.toggle('active');
+            
+            // รีเฟรชแผนที่หลัง toggle เพื่อปรับขนาด
+            setTimeout(() => {
+                if (map) map.invalidateSize();
+            }, 350);
+        }
+
+        // ตั้งค่าเริ่มต้น: ซ่อน Control Panel บนมือถือ
+        function initMobileView() {
+            if (window.innerWidth <= 768) {
+                document.getElementById('controlPanel').classList.add('hidden');
+                document.getElementById('toggleControlBtn').classList.remove('active');
+            } else {
+                document.getElementById('toggleControlBtn').classList.add('active');
+            }
+            document.getElementById('toggleStatsBtn').classList.add('active');
+            document.getElementById('toggleLegendBtn').classList.add('active');
+        }
 
         // ============================================
         // ฟังก์ชันสี
@@ -1197,7 +950,6 @@
             const budgetTotalM = (c.budget_total / 1000000).toFixed(2);
             const yearColor = getColorByYear(c.year_target);
             
-            // Before/After Slider
             let baSlider = '';
             if (c.photos && c.photos.before && c.photos.after) {
                 baSlider = `
@@ -1250,6 +1002,7 @@
             filteredCommunities = [...allCommunities];
             initMap();
             updateStatistics();
+            initMobileView(); // ตั้งค่าเริ่มต้นสำหรับมือถือ
             setTimeout(() => {
                 document.getElementById('loading').style.display = 'none';
             }, 800);
@@ -1265,7 +1018,6 @@
                 zoomControl: true
             });
 
-            // Base Maps
             const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap',
                 maxZoom: 19
@@ -1278,14 +1030,13 @@
 
             osmLayer.addTo(map);
 
-            // Layer Control
             const baseMaps = {
                 "🗺️ แผนที่ถนน": osmLayer,
                 "🛰️ ภาพถ่ายดาวเทียม": satelliteLayer
             };
             L.control.layers(baseMaps, {}, {position: 'topright'}).addTo(map);
 
-            // Mini Map
+            // Mini Map (ซ่อนบนมือถือผ่าน CSS)
             const miniMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
             miniMap = new L.Control.MiniMap(miniMapLayer, {
                 toggleDisplay: true,
@@ -1295,7 +1046,6 @@
                 height: 90
             }).addTo(map);
 
-            // Marker Cluster
             markers = L.markerClusterGroup({
                 chunkedLoading: true,
                 spiderfyOnMaxZoom: true,
@@ -1311,7 +1061,6 @@
                 }
             });
 
-            // เพิ่ม markers
             filteredCommunities.forEach(community => {
                 const marker = L.marker([community.lat, community.lng], {
                     icon: createCustomIcon(community)
@@ -1323,7 +1072,6 @@
 
             map.addLayer(markers);
 
-            // Event: popupopen สำหรับ Before/After Slider
             map.on('popupopen', function(e) {
                 const communityId = e.popup._source.communityData?.id;
                 if (communityId) {
@@ -1438,7 +1186,6 @@
             map.addLayer(markers);
             updateStatistics();
             
-            // รีเฟรช Heatmap ถ้าเปิดอยู่
             if (heatmapVisible) {
                 if (heatmapLayer) map.removeLayer(heatmapLayer);
                 createHeatmap();
@@ -1559,7 +1306,6 @@
 
             let html = `<div class="chart-container">`;
             
-            // ตามภูมิภาค
             html += `<div class="chart-box"><h4>🗺️ สรุปตามภูมิภาค (15 ชุมชนตัวอย่าง)</h4>`;
             for (const [region, data] of Object.entries(byRegion)) {
                 const avg = allCommunities.filter(c => c.region === region).reduce((s,c) => s+c.progress_percent,0) / data.count;
@@ -1573,21 +1319,19 @@
             }
             html += `</div>`;
 
-            // ตามสถานะ
             html += `<div class="chart-box"><h4>📈 สรุปตามสถานะ</h4>
                 <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>✅ ดำเนินการแล้ว</span><span style="font-weight:bold;color:#28a745;">${byStatus['ดำเนินการแล้ว']} ชุมชน</span></div></div>
                 <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>🚧 กำลังดำเนินการ</span><span style="font-weight:bold;color:#007bff;">${byStatus['กำลังดำเนินการ']} ชุมชน</span></div></div>
                 <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>⏳ ยังไม่ดำเนินการ</span><span style="font-weight:bold;color:#dc3545;">${byStatus['ยังไม่ดำเนินการ']} ชุมชน</span></div></div>
                 <hr style="margin:10px 0;">
                 <div style="font-size:12px;">
-                    <p><b>🏠 ครัวเรือนได้ประโยชน์:</b> ${allCommunities.reduce((s,c)=>s+c.completed_households,0).toLocaleString()} / 27,084 (เป้าหมายรวม)</p>
-                    <p><b>💰 งบประมาณใช้ไป (ตัวอย่าง):</b> ${(allCommunities.reduce((s,c)=>s+c.budget_used,0)/1000000).toFixed(2)} ล้านบาท</p>
+                    <p><b>🏠 ครัวเรือนได้ประโยชน์:</b> ${allCommunities.reduce((s,c)=>s+c.completed_households,0).toLocaleString()} / 27,084</p>
+                    <p><b>💰 งบประมาณใช้ไป:</b> ${(allCommunities.reduce((s,c)=>s+c.budget_used,0)/1000000).toFixed(2)} ล้านบาท</p>
                     <p><b>📊 ความก้าวหน้าเฉลี่ย:</b> ${(allCommunities.reduce((s,c)=>s+c.progress_percent,0)/allCommunities.length).toFixed(1)}%</p>
                 </div></div>`;
 
             html += `</div>`;
 
-            // ตามสายรถไฟ
             html += `<div class="chart-box" style="grid-column:1/-1;margin-top:10px;"><h4>🚂 สรุปตามสายรถไฟ</h4>`;
             for (const [line, data] of Object.entries(byRailway)) {
                 const avg = data.progress / data.count;
@@ -1601,7 +1345,6 @@
             }
             html += `</div>`;
 
-            // เป้าหมายรายปี
             html += `<div class="chart-box" style="grid-column:1/-1;margin-top:10px;"><h4>📅 เป้าหมายรายปี (จากแผนแม่บท)</h4>
                 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;">`;
             for (const [year, target] of Object.entries(yearlyTargets)) {
@@ -1658,6 +1401,17 @@
             const modal = document.getElementById('dashboardModal');
             if (event.target == modal) modal.style.display = 'none';
         };
+
+        // 📱 Event Listeners สำหรับปุ่ม Toggle
+        document.getElementById('toggleControlBtn').addEventListener('click', () => togglePanel('controlPanel', 'toggleControlBtn'));
+        document.getElementById('toggleStatsBtn').addEventListener('click', () => togglePanel('statsPanel', 'toggleStatsBtn'));
+        document.getElementById('toggleLegendBtn').addEventListener('click', () => togglePanel('legendPanel', 'toggleLegendBtn'));
+
+        // รีเซ็ต layout เมื่อเปลี่ยนขนาดหน้าจอ
+        window.addEventListener('resize', () => {
+            if (map) map.invalidateSize();
+            initMobileView();
+        });
 
         // ============================================
         // เริ่มต้นระบบ
