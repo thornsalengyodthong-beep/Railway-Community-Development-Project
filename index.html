@@ -58,24 +58,25 @@
         }
         
         /* ============================================ */
-        /* TOGGLE BUTTONS - ปุ่มซ่อน/แสดง Panel         */
+        /* 🔘 ปุ่ม Toggle ซ่อน/แสดง Panel               */
         /* ============================================ */
         .toggle-btn {
             position: absolute;
-            z-index: 1001;
+            z-index: 1002;
             background: white;
             border: 2px solid #1e3c72;
             border-radius: 50%;
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-size: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.3);
             transition: all 0.3s;
             color: #1e3c72;
+            padding: 0;
         }
         
         .toggle-btn:hover {
@@ -89,27 +90,47 @@
             color: white;
         }
         
+        .toggle-btn .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .toggle-btn:hover .tooltip {
+            opacity: 1;
+        }
+        
         #toggleControlBtn {
             top: 10px;
             left: 10px;
         }
+        #toggleControlBtn .tooltip { left: 55px; top: 10px; }
         
         #toggleStatsBtn {
             bottom: 20px;
             left: 10px;
         }
+        #toggleStatsBtn .tooltip { left: 55px; bottom: 10px; }
         
         #toggleLegendBtn {
             bottom: 20px;
             right: 10px;
         }
+        #toggleLegendBtn .tooltip { right: 55px; bottom: 10px; }
         
         /* ============================================ */
-        /* Control Panel - ปรับให้ซ่อน/แสดงได้           */
+        /* 📋 Control Panel - ค้นหาและกรองข้อมูล        */
         /* ============================================ */
         .control-panel {
             position: absolute;
-            top: 65px;
+            top: 70px;
             left: 10px;
             z-index: 1000;
             background: white;
@@ -217,11 +238,11 @@
         .btn-info { background: #17a2b8; color: white; }
         
         /* ============================================ */
-        /* Statistics Panel - ปรับให้ซ่อน/แสดงได้        */
+        /* 📊 Statistics Panel - สถิติภาพรวม            */
         /* ============================================ */
         .stats-panel {
             position: absolute;
-            bottom: 75px;
+            bottom: 80px;
             left: 10px;
             z-index: 1000;
             background: white;
@@ -282,11 +303,11 @@
         }
         
         /* ============================================ */
-        /* Legend - ปรับให้ซ่อน/แสดงได้                  */
+        /* 🎨 Legend - สัญลักษณ์สีและสีตามปีเป้าหมาย    */
         /* ============================================ */
         .legend {
             position: absolute;
-            bottom: 75px;
+            bottom: 80px;
             right: 10px;
             z-index: 1000;
             background: white;
@@ -611,7 +632,7 @@
         }
         
         /* ============================================ */
-        /* 📱 MOBILE RESPONSIVE - ปรับสำหรับมือถือ       */
+        /* 📱 MOBILE RESPONSIVE                         */
         /* ============================================ */
         @media (max-width: 768px) {
             #header h1 { font-size: 14px; }
@@ -641,16 +662,15 @@
                 padding: 15px;
             }
             
-            /* ปุ่ม Toggle ใหญ่ขึ้นสำหรับมือถือ */
             .toggle-btn {
-                width: 48px;
-                height: 48px;
-                font-size: 22px;
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
                 box-shadow: 0 3px 12px rgba(0,0,0,0.4);
             }
         }
         
-        /* ซ่อน Mini Map บนมือถือเพื่อประหยัดพื้นที่ */
+        /* ซ่อน Mini Map บนมือถือ */
         @media (max-width: 768px) {
             .leaflet-control-minimap {
                 display: none !important;
@@ -676,13 +696,24 @@
     <div id="map"></div>
 
     <!-- ============================================ -->
-    <!-- ปุ่ม Toggle สำหรับซ่อน/แสดง Panel ทั้ง 3 ตัว  -->
+    <!-- 🔘 ปุ่ม Toggle ซ่อน/แสดง Panel ทั้ง 3 ตัว     -->
     <!-- ============================================ -->
-    <button class="toggle-btn" id="toggleControlBtn" title="ซ่อน/แสดง ตัวกรอง">☰</button>
-    <button class="toggle-btn" id="toggleStatsBtn" title="ซ่อน/แสดง สถิติ">📊</button>
-    <button class="toggle-btn" id="toggleLegendBtn" title="ซ่อน/แสดง คำอธิบาย">🎨</button>
+    <button class="toggle-btn" id="toggleControlBtn" title="ซ่อน/แสดง ค้นหาและกรองข้อมูล">
+        ☰
+        <span class="tooltip">ค้นหาและกรองข้อมูล</span>
+    </button>
+    <button class="toggle-btn" id="toggleStatsBtn" title="ซ่อน/แสดง สถิติภาพรวม">
+        📊
+        <span class="tooltip">สถิติภาพรวม</span>
+    </button>
+    <button class="toggle-btn" id="toggleLegendBtn" title="ซ่อน/แสดง สัญลักษณ์สี">
+        🎨
+        <span class="tooltip">สัญลักษณ์สีและสีตามปีเป้าหมาย</span>
+    </button>
 
-    <!-- Control Panel -->
+    <!-- ============================================ -->
+    <!-- 📋 Control Panel - ค้นหาและกรองข้อมูล         -->
+    <!-- ============================================ -->
     <div class="control-panel" id="controlPanel">
         <h3>🔍 ค้นหาและกรองข้อมูล</h3>
         
@@ -764,7 +795,9 @@
         </div>
     </div>
 
-    <!-- Statistics Panel -->
+    <!-- ============================================ -->
+    <!-- 📊 Statistics Panel - สถิติภาพรวม             -->
+    <!-- ============================================ -->
     <div class="stats-panel" id="statsPanel">
         <h3>📊 สถิติภาพรวม (15 ชุมชนตัวอย่าง)</h3>
         <div class="stat-row">
@@ -798,9 +831,11 @@
         </div>
     </div>
 
-    <!-- Legend -->
+    <!-- ============================================ -->
+    <!-- 🎨 Legend - สัญลักษณ์สีและสีตามปีเป้าหมาย     -->
+    <!-- ============================================ -->
     <div class="legend" id="legendPanel">
-        <h4>🎨 สัญลักษณ์สี</h4>
+        <h4>🎨 สัญลักษณ์สี (ตามความก้าวหน้า)</h4>
         <div class="legend-item"><span class="color-dot" style="background:#28a745;"></span> 🟢 ใกล้เสร็จ (≥70%)</div>
         <div class="legend-item"><span class="color-dot" style="background:#007bff;"></span> 🔵 กำลังก่อสร้าง (30-69%)</div>
         <div class="legend-item"><span class="color-dot" style="background:#dc3545;"></span> 🔴 ล่าช้า/ยังไม่เริ่ม (&lt;30%)</div>
@@ -836,7 +871,7 @@
     
     <script>
         // ============================================
-        // ข้อมูลจริง 15 ชุมชน (จากตาราง) พร้อมพิกัด
+        // ข้อมูลจริง 15 ชุมชน พร้อมพิกัด
         // ============================================
         const projectData = {
             metadata: {
@@ -884,7 +919,7 @@
         };
 
         // ============================================
-        // 📱 ฟังก์ชัน Toggle ซ่อน/แสดง Panel
+        // 🔘 ฟังก์ชัน Toggle ซ่อน/แสดง Panel
         // ============================================
         function togglePanel(panelId, btnId) {
             const panel = document.getElementById(panelId);
@@ -892,7 +927,7 @@
             panel.classList.toggle('hidden');
             btn.classList.toggle('active');
             
-            // รีเฟรชแผนที่หลัง toggle เพื่อปรับขนาด
+            // รีเฟรชแผนที่หลัง toggle
             setTimeout(() => {
                 if (map) map.invalidateSize();
             }, 350);
@@ -900,13 +935,23 @@
 
         // ตั้งค่าเริ่มต้น: ซ่อน Control Panel บนมือถือ
         function initMobileView() {
-            if (window.innerWidth <= 768) {
-                document.getElementById('controlPanel').classList.add('hidden');
-                document.getElementById('toggleControlBtn').classList.remove('active');
+            const isMobile = window.innerWidth <= 768;
+            
+            const controlPanel = document.getElementById('controlPanel');
+            const controlBtn = document.getElementById('toggleControlBtn');
+            
+            if (isMobile) {
+                controlPanel.classList.add('hidden');
+                controlBtn.classList.remove('active');
             } else {
-                document.getElementById('toggleControlBtn').classList.add('active');
+                controlPanel.classList.remove('hidden');
+                controlBtn.classList.add('active');
             }
+            
+            // Stats และ Legend แสดงเริ่มต้นทั้งมือถือและคอม
+            document.getElementById('statsPanel').classList.remove('hidden');
             document.getElementById('toggleStatsBtn').classList.add('active');
+            document.getElementById('legendPanel').classList.remove('hidden');
             document.getElementById('toggleLegendBtn').classList.add('active');
         }
 
@@ -1002,7 +1047,7 @@
             filteredCommunities = [...allCommunities];
             initMap();
             updateStatistics();
-            initMobileView(); // ตั้งค่าเริ่มต้นสำหรับมือถือ
+            initMobileView();
             setTimeout(() => {
                 document.getElementById('loading').style.display = 'none';
             }, 800);
@@ -1036,7 +1081,6 @@
             };
             L.control.layers(baseMaps, {}, {position: 'topright'}).addTo(map);
 
-            // Mini Map (ซ่อนบนมือถือผ่าน CSS)
             const miniMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
             miniMap = new L.Control.MiniMap(miniMapLayer, {
                 toggleDisplay: true,
@@ -1247,7 +1291,7 @@
             const progress = ((actual / 27084) * 100).toFixed(1);
 
             document.getElementById('timelineInfo').innerHTML = 
-                `📅 ปี พ.ศ. ${year} | เป้าหมายสะสม: ${target.toLocaleString()} ครัวเรือน | ผลจริงสะสม (15 ตัวอย่าง): ${actual.toLocaleString()} ครัวเรือน (${progress}%)`;
+                `📅 ปี พ.ศ. ${year} | เป้าหมายสะสม: ${target.toLocaleString()} ครัวเรือน | ผลจริงสะสม: ${actual.toLocaleString()} ครัวเรือน (${progress}%)`;
 
             refreshMap();
         }
@@ -1402,7 +1446,7 @@
             if (event.target == modal) modal.style.display = 'none';
         };
 
-        // 📱 Event Listeners สำหรับปุ่ม Toggle
+        // 🔘 Event Listeners สำหรับปุ่ม Toggle ทั้ง 3 ปุ่ม
         document.getElementById('toggleControlBtn').addEventListener('click', () => togglePanel('controlPanel', 'toggleControlBtn'));
         document.getElementById('toggleStatsBtn').addEventListener('click', () => togglePanel('statsPanel', 'toggleStatsBtn'));
         document.getElementById('toggleLegendBtn').addEventListener('click', () => togglePanel('legendPanel', 'toggleLegendBtn'));
