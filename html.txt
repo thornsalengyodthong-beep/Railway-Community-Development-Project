@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚂 โครงการแก้ไขปัญหาที่อยู่อาศัยผู้มีรายได้น้อย - ระบบราง (Interactive Map)</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css" />
+    
+    <!-- Google Fonts: Sarabun สำหรับภาษาไทย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Sarabun', 'Kanit', sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            overflow: hidden;
+        }
+        
+        /* Header */
+        #header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 12px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1001;
+        }
+        
+        #header h1 {
+            font-size: 18px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        
+        #header p {
+            font-size: 12px;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        /* Map Container */
+        #map {
+            height: calc(100vh - 70px);
+            width: 100%;
+            position: relative;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            max-width: 280px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        
+        .control-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .control-panel::-webkit-scrollbar-thumb {
+            background: #1e3c72;
+            border-radius: 3px;
+        }
+        
+        .control-panel h3 {
+            margin-bottom: 8px;
+            color: #1e3c72;
+            font-size: 14px;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 4px;
+        }
+        
+        .filter-group {
+            margin-bottom: 10px;
+        }
+        
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .filter-group select,
+        .filter-group input[type="text"] {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .filter-group input[type="range"] {
+            width: 100%;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        
+        .checkbox-group label {
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        
+        .btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            margin-right: 3px;
+            margin-bottom: 3px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-primary { background: #1e3c72; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+        
+        /* Statistics Panel */
+        .stats-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            min-width: 240px;
+            font-size: 12px;
+        }
+        
+        .stats-panel h3 {
+            margin-bottom: 6px;
+            color: #1e3c72;
+            font-size: 13px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+        
+        .stat-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            background: #f8f9fa;
+            padding: 5px 3px;
+            margin-top: 3px;
+            border-radius: 4px;
+        }
+        
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+        }
+        
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        /* Legend */
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+            font-size: 11px;
+            max-width: 200px;
+        }
+        
+        .legend h4 {
+            margin-bottom: 6px;
+            color: #1e3c72;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+        
+        /* Custom Marker */
+        .custom-marker {
+            background: transparent !important;
+            border: none !important;
+        }
+        
+        .marker-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            border: 2px solid white;
+        }
+        
+        /* Popup */
+        .leaflet-popup-content-wrapper {
+            border-radius: 8px;
+            max-width: 320px;
+        }
+        
+        .popup-content {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        .popup-content h3 {
+            color: #1e3c72;
+            margin-bottom: 6px;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 4px;
+            font-size: 14px;
+        }
+        
+        .popup-content p {
+            margin: 3px 0;
+        }
+        
+        .popup-content hr {
+            margin: 6px 0;
+            border: none;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Before/After Comparison */
+        .ba-comparison {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            border-radius: 6px;
+            margin: 8px 0;
+            background: #f0f0f0;
+            cursor: ew-resize;
+        }
+        
+        .ba-comparison img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            user-select: none;
+        }
+        
+        .ba-before {
+            z-index: 1;
+            clip-path: inset(0 50% 0 0);
+        }
+        
+        .ba-after {
+            z-index: 0;
+        }
+        
+        .ba-slider {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 3px;
+            height: 100%;
+            background: white;
+            z-index: 2;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+        
+        .ba-slider::before {
+            content: '⟺';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: #1e3c72;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            border: 2px solid #1e3c72;
+        }
+        
+        .ba-label {
+            position: absolute;
+            top: 8px;
+            padding: 2px 6px;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            font-size: 10px;
+            border-radius: 3px;
+            z-index: 3;
+            font-weight: 600;
+        }
+        
+        .ba-label-before { left: 8px; }
+        .ba-label-after { right: 8px; }
+        
+        .no-photo {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            color: #666;
+            font-size: 11px;
+            margin: 8px 0;
+            border: 1px dashed #ddd;
+        }
+        
+        /* Dashboard Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-content h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #1e3c72;
+            padding-bottom: 8px;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 20px;
+        }
+        
+        .close:hover { color: #000; }
+        
+        .chart-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-container { grid-template-columns: 1fr; }
+            .control-panel { max-width: 240px; font-size: 11px; }
+            .stats-panel { min-width: 200px; }
+        }
+        
+        .chart-box {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        
+        .chart-box h4 {
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 5px 0;
+            height: 22px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            text-align: center;
+            color: white;
+            font-size: 11px;
+            line-height: 22px;
+            font-weight: 600;
+            transition: width 0.5s;
+        }
+        
+        /* Timeline Section */
+        .timeline-section {
+            border-top: 2px solid #1e3c72;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .timeline-controls {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        
+        .timeline-info {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #666;
+            background: #f8f9fa;
+            padding: 6px;
+            border-radius: 4px;
+            border-left: 3px solid #1e3c72;
+        }
+        
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            color: white;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #loading p {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        /* Year Badge in Popup */
+        .year-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <p>🚂 กำลังโหลดระบบแผนที่ Interactive...</p>
+        <p style="font-size: 12px; margin-top: 8px; opacity: 0.8;">โครงการแก้ไขปัญหาที่อยู่อาศัยผู้มีรายได้น้อย - ระบบราง</p>
+    </div>
+
+    <!-- Header -->
+    <div id="header">
+        <h1>🚂 โครงการแก้ไขปัญหาที่อยู่อาศัยผู้มีรายได้น้อยในชุมชนที่ได้รับผลกระทบจากการพัฒนาระบบราง</h1>
+        <p>📊 ระบบติดตามความก้าวหน้าแบบ Interactive | 🎯 300 ชุมชน 35 จังหวัด 5 ภาค | 💰 งบประมาณ 1,292.75 ล้านบาท | 📅 พ.ศ. 2566-2570</p>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <h3>🔍 ค้นหาและกรองข้อมูล</h3>
+        
+        <div class="filter-group">
+            <label>🔎 ค้นหาชื่อชุมชน/จังหวัด:</label>
+            <input type="text" id="searchInput" placeholder="พิมพ์เพื่อค้นหา...">
+        </div>
+        
+        <div class="filter-group">
+            <label>🗺️ ภูมิภาค:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="region-filter" value="ภาคใต้" checked> 🟢 ภาคใต้</label>
+                <label><input type="checkbox" class="region-filter" value="กรุงเทพฯ ปริมณฑลและตะวันออก" checked> 🔵 กทม./ตะวันออก</label>
+                <label><input type="checkbox" class="region-filter" value="ภาคตะวันออกเฉียงเหนือ" checked> 🟡 อีสาน</label>
+                <label><input type="checkbox" class="region-filter" value="ภาคกลางและตะวันตก" checked> 🟠 กลาง/ตะวันตก</label>
+                <label><input type="checkbox" class="region-filter" value="ภาคเหนือ" checked> 🟣 เหนือ</label>
+            </div>
+        </div>
+        
+        <div class="filter-group">
+            <label>🚂 สายรถไฟ:</label>
+            <select id="railwayFilter">
+                <option value="all">ทั้งหมด</option>
+                <option value="สายเหนือ">สายเหนือ</option>
+                <option value="สายอีสาน">สายอีสาน</option>
+                <option value="สายใต้">สายใต้</option>
+                <option value="สายตะวันออก">สายตะวันออก</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>📋 สถานะการดำเนินงาน:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="status-filter" value="ดำเนินการแล้ว" checked> ✅ ดำเนินการแล้ว</label>
+                <label><input type="checkbox" class="status-filter" value="กำลังดำเนินการ" checked> 🚧 กำลังดำเนินการ</label>
+                <label><input type="checkbox" class="status-filter" value="ยังไม่ดำเนินการ" checked> ⏳ ยังไม่ดำเนินการ</label>
+            </div>
+        </div>
+        
+        <div class="filter-group">
+            <label>✅ สถานะการอนุมัติ:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="approval-filter" value="ได้รับการอนุมัติแล้ว" checked> ✅ อนุมัติแล้ว</label>
+                <label><input type="checkbox" class="approval-filter" value="ยังไม่ได้รับอนุมัติ" checked> ⏳ ยังไม่อนุมัติ</label>
+            </div>
+        </div>
+        
+        <div class="filter-group">
+            <label>📊 ความก้าวหน้าขั้นต่ำ: <span id="progressValue" style="color:#1e3c72;font-weight:bold;">0%</span></label>
+            <input type="range" id="progressFilter" min="0" max="100" value="0">
+        </div>
+        
+        <div style="margin-top: 10px;">
+            <button class="btn btn-primary" onclick="applyFilters()">🔍 ใช้ตัวกรอง</button>
+            <button class="btn btn-warning" onclick="resetFilters()">🔄 รีเซ็ต</button>
+        </div>
+        
+        <div style="margin-top: 10px; border-top: 2px solid #eee; padding-top: 10px;">
+            <button class="btn btn-success" onclick="showDashboard()">📊 Dashboard</button>
+            <button class="btn btn-danger" onclick="exportData()">📥 Export JSON</button>
+            <button class="btn btn-info" onclick="toggleHeatmap()" id="heatmapBtn">🔥 Heatmap</button>
+        </div>
+        
+        <!-- Timeline Section -->
+        <div class="timeline-section">
+            <label style="font-weight:600;color:#1e3c72;font-size:12px;">📅 Timeline Animation:</label>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+                <input type="range" id="timelineSlider" min="2566" max="2570" value="2570" step="1" style="flex: 1;">
+                <span id="timelineYear" style="font-weight: bold; font-size: 16px; color: #1e3c72; min-width: 45px;">2570</span>
+            </div>
+            <div class="timeline-controls">
+                <button class="btn btn-primary" onclick="playTimeline()" id="playBtn">▶️ เล่น</button>
+                <button class="btn btn-warning" onclick="pauseTimeline()" id="pauseBtn" disabled>⏸️ หยุด</button>
+                <button class="btn btn-danger" onclick="resetTimeline()">⏮️ รีเซ็ต</button>
+            </div>
+            <div class="timeline-info" id="timelineInfo">
+                📅 ปี 2570 | เป้าหมายสะสม: 27,084 ครัวเรือน
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Panel -->
+    <div class="stats-panel">
+        <h3>📊 สถิติภาพรวม (ข้อมูลจริง 15 ชุมชนตัวอย่าง)</h3>
+        <div class="stat-row">
+            <span class="stat-label"><span class="color-dot" style="background:#28a745;"></span> 🟢 ใกล้เสร็จ (≥70%)</span>
+            <span class="stat-value" id="statCompleted">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label"><span class="color-dot" style="background:#007bff;"></span> 🔵 กำลังก่อสร้าง (30-69%)</span>
+            <span class="stat-value" id="statInProgress">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label"><span class="color-dot" style="background:#dc3545;"></span> 🔴 ล่าช้า/ยังไม่เริ่ม (&lt;30%)</span>
+            <span class="stat-value" id="statDelayed">0</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label"><span class="color-dot" style="background:#6c757d;"></span> ⚪ ยังไม่อนุมัติ</span>
+            <span class="stat-value" id="statNotApproved">0</span>
+        </div>
+        <hr style="margin:6px 0;">
+        <div class="stat-row">
+            <span class="stat-label">🏠 ครัวเรือนได้ประโยชน์</span>
+            <span class="stat-value" id="statHouseholds">0 / 27,084</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">💰 งบประมาณใช้ไป</span>
+            <span class="stat-value" id="statBudget">0 / 1,292.75 ลบ.</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">📍 แสดงผล</span>
+            <span class="stat-value" id="statShowing">0 / 15 ชุมชน</span>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <h4>🎨 สัญลักษณ์สี</h4>
+        <div class="legend-item"><span class="color-dot" style="background:#28a745;"></span> 🟢 ใกล้เสร็จ (≥70%)</div>
+        <div class="legend-item"><span class="color-dot" style="background:#007bff;"></span> 🔵 กำลังก่อสร้าง (30-69%)</div>
+        <div class="legend-item"><span class="color-dot" style="background:#dc3545;"></span> 🔴 ล่าช้า/ยังไม่เริ่ม (&lt;30%)</div>
+        <div class="legend-item"><span class="color-dot" style="background:#6c757d;"></span> ⚪ ยังไม่ได้รับอนุมัติ</div>
+        <hr style="margin:6px 0;">
+        <h4>📅 สีตามปีเป้าหมาย</h4>
+        <div class="legend-item"><span class="color-dot" style="background:#28a745;"></span> ปี 2570</div>
+        <div class="legend-item"><span class="color-dot" style="background:#007bff;"></span> ปี 2569</div>
+        <div class="legend-item"><span class="color-dot" style="background:#ffc107;"></span> ปี 2568</div>
+        <div class="legend-item"><span class="color-dot" style="background:#fd7e14;"></span> ปี 2567</div>
+        <div class="legend-item"><span class="color-dot" style="background:#dc3545;"></span> ปี 2566</div>
+        <hr style="margin:6px 0;">
+        <div style="font-size:10px;color:#666;">
+            💡 ขนาดวงกลม = % ความก้าวหน้า<br>
+            🔥 กดปุ่ม Heatmap เพื่อดูความหนาแน่น
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div id="dashboardModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDashboard()">&times;</span>
+            <h2>📊 Dashboard โครงการแก้ไขปัญหาที่อยู่อาศัยระบบราง</h2>
+            <div id="dashboardContent"></div>
+        </div>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js"></script>
+    
+    <script>
+        // ============================================
+        // ข้อมูลจริง 15 ชุมชน (จากตาราง) พร้อมพิกัด
+        // ============================================
+        const projectData = {
+            metadata: {
+                project_name: "โครงการแก้ไขปัญหาที่อยู่อาศัยผู้มีรายได้น้อยในชุมชนที่ได้รับผลกระทบจากการพัฒนาระบบราง",
+                total_communities_target: 300,
+                total_households_target: 27084,
+                budget_total: 1292750000,
+                period: "2566-2570",
+                last_updated: "2026-11-30",
+                sample_communities: 15
+            },
+            communities: [
+                // ===== ภาคใต้ (8 ชุมชน) =====
+                {
+                    id: "C001",
+                    name: "ชุมชนริมทางรถไฟหาดใหญ่",
+                    province: "สงขลา",
+                    district: "อำเภอหาดใหญ่",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 300,
+                    completed_households: 240,
+                    progress_percent: 80,
+                    budget_used: 9000000,
+                    budget_total: 11250000,
+                    year_start: 2567,
+                    year_target: 2570,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางสาวสุภาพร ใจดี",
+                    phone: "088-777-8888",
+                    cooperative_name: "สหกรณ์เคหสถานหาดใหญ่",
+                    notes: "ก่อสร้างเฟส 2 เสร็จ 80%",
+                    lat: 7.0065505891613755,
+                    lng: 100.46753104535951,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C002",
+                    name: "ชุมชนริมทางสุไหงโก-ลก",
+                    province: "นราธิวาส",
+                    district: "อำเภอสุไหงโก-ลก",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 120,
+                    completed_households: 10,
+                    progress_percent: 8,
+                    budget_used: 500000,
+                    budget_total: 3600000,
+                    year_start: 2568,
+                    year_target: 2570,
+                    status: "ยังไม่ดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางสาวฟาตีมา ยะลา",
+                    phone: "089-876-5432",
+                    cooperative_name: "สหกรณ์เคหสถานสุไหงโก-ลก",
+                    notes: "รอการอนุมัติสินเชื่อ",
+                    lat: 6.024537159711562,
+                    lng: 101.96314899998703,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: null
+                    }
+                },
+                {
+                    id: "C003",
+                    name: "ชุมชนริมทางรถไฟประจวบคีรีขันธ์",
+                    province: "ประจวบคีรีขันธ์",
+                    district: "อำเภอเมืองประจวบคีรีขันธ์",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 100,
+                    completed_households: 100,
+                    progress_percent: 100,
+                    budget_used: 5000000,
+                    budget_total: 5000000,
+                    year_start: 2566,
+                    year_target: 2568,
+                    status: "ดำเนินการแล้ว",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายอนุชา รักไทย",
+                    phone: "089-999-0000",
+                    cooperative_name: "สหกรณ์เคหสถานภูเก็ต",
+                    notes: "เสร็จสมบูรณ์",
+                    lat: 12.540947471045085,
+                    lng: 99.96102047859567,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C004",
+                    name: "ชุมชนริมทางรถไฟตรัง",
+                    province: "ตรัง",
+                    district: "อำเภอเมืองตรัง",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 150,
+                    completed_households: 90,
+                    progress_percent: 60,
+                    budget_used: 4500000,
+                    budget_total: 7500000,
+                    year_start: 2567,
+                    year_target: 2569,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายสมศักดิ์ ภูมิใจ",
+                    phone: "082-222-4444",
+                    cooperative_name: "สหกรณ์เคหสถานตรัง",
+                    notes: "ก่อสร้าง 60%",
+                    lat: 7.55481875869134,
+                    lng: 99.6038086134882,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C005",
+                    name: "ชุมชนริมทางรถไฟสุราษฎร์ธานี",
+                    province: "สุราษฎร์ธานี",
+                    district: "อำเภอเมืองสุราษฎร์ธานี",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 200,
+                    completed_households: 200,
+                    progress_percent: 100,
+                    budget_used: 8000000,
+                    budget_total: 8000000,
+                    year_start: 2566,
+                    year_target: 2568,
+                    status: "ดำเนินการแล้ว",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางวรรณา สุขใจ",
+                    phone: "081-111-3333",
+                    cooperative_name: "สหกรณ์เคหสถานสุราษฎร์ธานี",
+                    notes: "เสร็จสมบูรณ์",
+                    lat: 9.102779871757168,
+                    lng: 99.23146555804328,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C006",
+                    name: "ชุมชนริมทางรถไฟพัทลุง",
+                    province: "พัทลุง",
+                    district: "อำเภอเมืองพัทลุง",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 80,
+                    completed_households: 20,
+                    progress_percent: 25,
+                    budget_used: 1200000,
+                    budget_total: 4800000,
+                    year_start: 2568,
+                    year_target: 2570,
+                    status: "ยังไม่ดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายประเสริฐ มั่นคง",
+                    phone: "087-555-6666",
+                    cooperative_name: "สหกรณ์เคหสถานพัทลุง",
+                    notes: "ล่าช้ากว่าแผน",
+                    lat: 7.622162372378053,
+                    lng: 100.08573994141656,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: null
+                    }
+                },
+                {
+                    id: "C007",
+                    name: "ชุมชนริมทางรถไฟทุ่งสง",
+                    province: "นครศรีธรรมราช",
+                    district: "อำเภอทุ่งสง",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 180,
+                    completed_households: 126,
+                    progress_percent: 70,
+                    budget_used: 6300000,
+                    budget_total: 9000000,
+                    year_start: 2567,
+                    year_target: 2569,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางสมพร ใจบุญ",
+                    phone: "086-333-4444",
+                    cooperative_name: "สหกรณ์เคหสถานนครศรีธรรมราช",
+                    notes: "ใกล้เสร็จ",
+                    lat: 8.169314638699626,
+                    lng: 99.68138620291592,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C008",
+                    name: "ชุมชนริมทางรถไฟยะลา",
+                    province: "ยะลา",
+                    district: "อำเภอเมืองยะลา",
+                    region: "ภาคใต้",
+                    railway_line: "สายใต้",
+                    target_households: 90,
+                    completed_households: 0,
+                    progress_percent: 0,
+                    budget_used: 0,
+                    budget_total: 2700000,
+                    year_start: 2569,
+                    year_target: 2570,
+                    status: "ยังไม่ดำเนินการ",
+                    approval_status: "ยังไม่ได้รับอนุมัติ",
+                    contact_person: "นายวิชัย เจริญสุข",
+                    phone: "085-111-2222",
+                    cooperative_name: "รอจัดตั้ง",
+                    notes: "ยังไม่ได้รับอนุมัติ",
+                    lat: 6.55816543449029,
+                    lng: 101.29411838444507,
+                    photos: {
+                        before: null,
+                        after: null
+                    }
+                },
+                
+                // ===== กรุงเทพฯ ปริมณฑลและตะวันออก (3 ชุมชน) =====
+                {
+                    id: "C009",
+                    name: "ชุมชนริมทางรถไฟมักกะสัน",
+                    province: "กรุงเทพมหานคร",
+                    district: "เขตห้วยขวาง",
+                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
+                    railway_line: "สายตะวันออก",
+                    target_households: 250,
+                    completed_households: 150,
+                    progress_percent: 60,
+                    budget_used: 4500000,
+                    budget_total: 7500000,
+                    year_start: 2567,
+                    year_target: 2569,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายสมชาย ใจดี",
+                    phone: "081-234-5678",
+                    cooperative_name: "สหกรณ์เคหสถานมักกะสัน",
+                    notes: "อยู่ระหว่างก่อสร้างเฟส 2",
+                    lat: 13.752116401112733,
+                    lng: 100.55242304997999,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C010",
+                    name: "ชุมชนริมทางรถไฟชลบุรี",
+                    province: "ชลบุรี",
+                    district: "อำเภอเมืองชลบุรี",
+                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
+                    railway_line: "สายตะวันออก",
+                    target_households: 180,
+                    completed_households: 180,
+                    progress_percent: 100,
+                    budget_used: 7200000,
+                    budget_total: 7200000,
+                    year_start: 2566,
+                    year_target: 2568,
+                    status: "ดำเนินการแล้ว",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางสาวพิมพ์ใจ ดีงาม",
+                    phone: "083-333-5555",
+                    cooperative_name: "สหกรณ์เคหสถานชลบุรี",
+                    notes: "เสร็จสมบูรณ์",
+                    lat: 13.340554586485492,
+                    lng: 100.99746499232928,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C011",
+                    name: "ชุมชนริมทางรถไฟฉะเชิงเทรา",
+                    province: "ฉะเชิงเทรา",
+                    district: "อำเภอเมืองฉะเชิงเทรา",
+                    region: "กรุงเทพฯ ปริมณฑลและตะวันออก",
+                    railway_line: "สายตะวันออก",
+                    target_households: 120,
+                    completed_households: 36,
+                    progress_percent: 30,
+                    budget_used: 1800000,
+                    budget_total: 6000000,
+                    year_start: 2568,
+                    year_target: 2570,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายอนุชา รักไทย",
+                    phone: "089-999-1111",
+                    cooperative_name: "สหกรณ์เคหสถานฉะเชิงเทรา",
+                    notes: "เริ่มก่อสร้าง",
+                    lat: 13.69550424360696,
+                    lng: 101.05793493097147,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: null
+                    }
+                },
+                
+                // ===== ภาคอีสาน (2 ชุมชน) =====
+                {
+                    id: "C012",
+                    name: "ชุมชนริมทางรถไฟขอนแก่น",
+                    province: "ขอนแก่น",
+                    district: "อำเภอเมืองขอนแก่น",
+                    region: "ภาคตะวันออกเฉียงเหนือ",
+                    railway_line: "สายอีสาน",
+                    target_households: 150,
+                    completed_households: 90,
+                    progress_percent: 60,
+                    budget_used: 4500000,
+                    budget_total: 7500000,
+                    year_start: 2567,
+                    year_target: 2569,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นางสมพร ใจบุญ",
+                    phone: "086-333-4444",
+                    cooperative_name: "สหกรณ์เคหสถานขอนแก่น",
+                    notes: "กำลังก่อสร้างเฟส 2",
+                    lat: 16.425773181640462,
+                    lng: 102.82583922615062,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                {
+                    id: "C013",
+                    name: "ชุมชนริมทางรถไฟนครราชสีมา",
+                    province: "นครราชสีมา",
+                    district: "อำเภอเมืองนครราชสีมา",
+                    region: "ภาคตะวันออกเฉียงเหนือ",
+                    railway_line: "สายอีสาน",
+                    target_households: 200,
+                    completed_households: 200,
+                    progress_percent: 100,
+                    budget_used: 6000000,
+                    budget_total: 6000000,
+                    year_start: 2566,
+                    year_target: 2568,
+                    status: "ดำเนินการแล้ว",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายประเสริฐ มั่นคง",
+                    phone: "087-555-6666",
+                    cooperative_name: "สหกรณ์เคหสถานโคราช",
+                    notes: "โครงการเสร็จสมบูรณ์",
+                    lat: 14.972212177151759,
+                    lng: 102.08117867756474,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                
+                // ===== ภาคกลางและตะวันตก (1 ชุมชน) =====
+                {
+                    id: "C014",
+                    name: "ชุมชนริมทางรถไฟนครปฐม",
+                    province: "นครปฐม",
+                    district: "อำเภอเมืองนครปฐม",
+                    region: "ภาคกลางและตะวันตก",
+                    railway_line: "สายใต้",
+                    target_households: 120,
+                    completed_households: 80,
+                    progress_percent: 67,
+                    budget_used: 3600000,
+                    budget_total: 5400000,
+                    year_start: 2567,
+                    year_target: 2569,
+                    status: "กำลังดำเนินการ",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายสมศักดิ์ ภูมิใจ",
+                    phone: "082-222-4444",
+                    cooperative_name: "สหกรณ์เคหสถานนครปฐม",
+                    notes: "ก่อสร้าง 67%",
+                    lat: 13.824312478272164,
+                    lng: 100.05914094574347,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                },
+                
+                // ===== ภาคเหนือ (1 ชุมชน) =====
+                {
+                    id: "C015",
+                    name: "ชุมชนริมทางรถไฟเชียงใหม่",
+                    province: "เชียงใหม่",
+                    district: "อำเภอเมืองเชียงใหม่",
+                    region: "ภาคเหนือ",
+                    railway_line: "สายเหนือ",
+                    target_households: 80,
+                    completed_households: 60,
+                    progress_percent: 75,
+                    budget_used: 2400000,
+                    budget_total: 3200000,
+                    year_start: 2566,
+                    year_target: 2568,
+                    status: "ดำเนินการแล้ว",
+                    approval_status: "ได้รับการอนุมัติแล้ว",
+                    contact_person: "นายวิชัย เจริญสุข",
+                    phone: "085-111-2222",
+                    cooperative_name: "สหกรณ์เคหสถานเชียงใหม่",
+                    notes: "เสร็จสิ้นเฟส 1",
+                    lat: 18.783485635693538,
+                    lng: 99.01756264284201,
+                    photos: {
+                        before: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400",
+                        after: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400"
+                    }
+                }
+            ]
+        };
+
+        // ============================================
+        // ตัวแปร Global
+        // ============================================
+        let map, markers, heatmapLayer;
+        let allCommunities = [];
+        let filteredCommunities = [];
+        let heatmapVisible = false;
+        let timelineInterval = null;
+        let currentYear = 2570;
+        let isPlaying = false;
+        let miniMap;
+
+        const yearlyTargets = {
+            2566: 939, 2567: 3480, 2568: 5977, 2569: 3809, 2570: 12879
+        };
+
+        // ============================================
+        // ฟังก์ชันสี
+        // ============================================
+        function getColorByProgress(community) {
+            if (community.approval_status === 'ยังไม่ได้รับอนุมัติ') return '#6c757d';
+            const p = community.progress_percent;
+            if (p >= 70) return '#28a745';
+            if (p >= 30) return '#007bff';
+            return '#dc3545';
+        }
+
+        function getColorByYear(year) {
+            const colors = {2570:'#28a745',2569:'#007bff',2568:'#ffc107',2567:'#fd7e14',2566:'#dc3545'};
+            return colors[year] || '#6c757d';
+        }
+
+        // ============================================
+        // สร้าง Custom Icon
+        // ============================================
+        function createCustomIcon(community) {
+            const color = getColorByProgress(community);
+            const size = 32;
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div class="marker-circle" style="background:${color};width:${size}px;height:${size}px;">${community.progress_percent}%</div>`,
+                iconSize: [size, size],
+                iconAnchor: [size/2, size/2]
+            });
+        }
+
+        // ============================================
+        // สร้าง Popup Content (มี Before/After)
+        // ============================================
+        function createPopupContent(c) {
+            const statusColor = c.progress_percent >= 70 ? '#28a745' : 
+                               c.progress_percent >= 30 ? '#007bff' : '#dc3545';
+            const budgetUsedM = (c.budget_used / 1000000).toFixed(2);
+            const budgetTotalM = (c.budget_total / 1000000).toFixed(2);
+            const yearColor = getColorByYear(c.year_target);
+            
+            // Before/After Slider
+            let baSlider = '';
+            if (c.photos && c.photos.before && c.photos.after) {
+                baSlider = `
+                    <div class="ba-comparison" id="ba-${c.id}">
+                        <img src="${c.photos.after}" class="ba-after" alt="After" onerror="this.src='https://via.placeholder.com/400x200/28a745/ffffff?text=After'">
+                        <img src="${c.photos.before}" class="ba-before" alt="Before" onerror="this.src='https://via.placeholder.com/400x200/dc3545/ffffff?text=Before'">
+                        <div class="ba-slider"></div>
+                        <span class="ba-label ba-label-before">📷 ก่อน</span>
+                        <span class="ba-label ba-label-after">📷 หลัง</span>
+                    </div>
+                `;
+            } else {
+                baSlider = `<div class="no-photo">📷 ไม่มีรูปภาพ Before/After</div>`;
+            }
+            
+            return `
+                <div class="popup-content">
+                    <h3>${c.name} <span class="year-badge" style="background:${yearColor};">พ.ศ. ${c.year_target}</span></h3>
+                    <p><b>🆔 รหัส:</b> ${c.id}</p>
+                    <p><b>📍 จังหวัด:</b> ${c.province} | <b>อำเภอ:</b> ${c.district}</p>
+                    <p><b>🗺️ ภูมิภาค:</b> ${c.region}</p>
+                    <p><b>🚂 สายรถไฟ:</b> ${c.railway_line}</p>
+                    ${baSlider}
+                    <hr>
+                    <p><b>🎯 เป้าหมาย:</b> ${c.target_households.toLocaleString()} ครัวเรือน</p>
+                    <p><b>✅ เสร็จแล้ว:</b> ${c.completed_households.toLocaleString()} ครัวเรือน</p>
+                    <p><b>📊 ความก้าวหน้า:</b> <span style="color:${statusColor};font-weight:bold;font-size:16px;">${c.progress_percent}%</span></p>
+                    <p><b>💰 งบประมาณ:</b> ${budgetUsedM} / ${budgetTotalM} ล้านบาท</p>
+                    <p><b>📅 ระยะเวลาดำเนินการ:</b> ${c.year_start} - ${c.year_target}</p>
+                    <p><b>📋 สถานะ:</b> ${c.status}</p>
+                    <p><b>✅ การอนุมัติ:</b> ${c.approval_status}</p>
+                    <hr>
+                    <p><b>👤 ผู้ติดต่อ:</b> ${c.contact_person}</p>
+                    <p><b>📞 โทร:</b> ${c.phone}</p>
+                    <p><b>🏦 สหกรณ์:</b> ${c.cooperative_name}</p>
+                    ${c.notes ? `<p><b>📝 หมายเหตุ:</b> ${c.notes}</p>` : ''}
+                    <hr>
+                    <p style="font-size:10px;color:#888;">
+                        <b>📍 พิกัด:</b> ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}
+                    </p>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // โหลดข้อมูลและเริ่มต้น
+        // ============================================
+        function loadData() {
+            allCommunities = projectData.communities;
+            filteredCommunities = [...allCommunities];
+            initMap();
+            updateStatistics();
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 800);
+        }
+
+        // ============================================
+        // เริ่มต้นแผนที่
+        // ============================================
+        function initMap() {
+            map = L.map('map', {
+                center: [13.7563, 100.5018],
+                zoom: 6,
+                zoomControl: true
+            });
+
+            // Base Maps
+            const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap',
+                maxZoom: 19
+            });
+            
+            const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: '© Esri',
+                maxZoom: 19
+            });
+
+            osmLayer.addTo(map);
+
+            // Layer Control
+            const baseMaps = {
+                "🗺️ แผนที่ถนน": osmLayer,
+                "🛰️ ภาพถ่ายดาวเทียม": satelliteLayer
+            };
+            L.control.layers(baseMaps, {}, {position: 'topright'}).addTo(map);
+
+            // Mini Map
+            const miniMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+            miniMap = new L.Control.MiniMap(miniMapLayer, {
+                toggleDisplay: true,
+                minimized: false,
+                position: 'bottomright',
+                width: 120,
+                height: 90
+            }).addTo(map);
+
+            // Marker Cluster
+            markers = L.markerClusterGroup({
+                chunkedLoading: true,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false,
+                maxClusterRadius: 50,
+                iconCreateFunction: function(cluster) {
+                    const count = cluster.getChildCount();
+                    return L.divIcon({
+                        html: `<div style="background:#1e3c72;color:white;border-radius:50%;width:35px;height:35px;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);">${count}</div>`,
+                        className: 'custom-marker',
+                        iconSize: [35, 35]
+                    });
+                }
+            });
+
+            // เพิ่ม markers
+            filteredCommunities.forEach(community => {
+                const marker = L.marker([community.lat, community.lng], {
+                    icon: createCustomIcon(community)
+                });
+                marker.bindPopup(createPopupContent(community));
+                marker.communityData = community;
+                markers.addLayer(marker);
+            });
+
+            map.addLayer(markers);
+
+            // Event: popupopen สำหรับ Before/After Slider
+            map.on('popupopen', function(e) {
+                const communityId = e.popup._source.communityData?.id;
+                if (communityId) {
+                    setTimeout(() => initBASlider(communityId), 150);
+                }
+            });
+        }
+
+        // ============================================
+        // Before/After Slider
+        // ============================================
+        function initBASlider(communityId) {
+            const container = document.getElementById(`ba-${communityId}`);
+            if (!container) return;
+            
+            const slider = container.querySelector('.ba-slider');
+            const beforeImg = container.querySelector('.ba-before');
+            if (!slider || !beforeImg) return;
+
+            let isDragging = false;
+
+            const updateSlider = (clientX) => {
+                const rect = container.getBoundingClientRect();
+                let percentage = ((clientX - rect.left) / rect.width) * 100;
+                percentage = Math.max(0, Math.min(100, percentage));
+                slider.style.left = percentage + '%';
+                beforeImg.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
+            };
+
+            slider.addEventListener('mousedown', (e) => { isDragging = true; e.preventDefault(); });
+            document.addEventListener('mousemove', (e) => { if (isDragging) updateSlider(e.clientX); });
+            document.addEventListener('mouseup', () => { isDragging = false; });
+            
+            slider.addEventListener('touchstart', (e) => { isDragging = true; });
+            document.addEventListener('touchmove', (e) => { if (isDragging) updateSlider(e.touches[0].clientX); });
+            document.addEventListener('touchend', () => { isDragging = false; });
+            
+            container.addEventListener('click', (e) => { updateSlider(e.clientX); });
+        }
+
+        // ============================================
+        // อัปเดตสถิติ
+        // ============================================
+        function updateStatistics() {
+            const completed = filteredCommunities.filter(c => c.approval_status !== 'ยังไม่ได้รับอนุมัติ' && c.progress_percent >= 70).length;
+            const inProgress = filteredCommunities.filter(c => c.approval_status !== 'ยังไม่ได้รับอนุมัติ' && c.progress_percent >= 30 && c.progress_percent < 70).length;
+            const delayed = filteredCommunities.filter(c => c.approval_status !== 'ยังไม่ได้รับอนุมัติ' && c.progress_percent < 30).length;
+            const notApproved = filteredCommunities.filter(c => c.approval_status === 'ยังไม่ได้รับอนุมัติ').length;
+
+            const totalHouseholds = filteredCommunities.filter(c => c.approval_status !== 'ยังไม่ได้รับอนุมัติ').reduce((sum, c) => sum + c.completed_households, 0);
+            const totalBudget = filteredCommunities.filter(c => c.approval_status !== 'ยังไม่ได้รับอนุมัติ').reduce((sum, c) => sum + c.budget_used, 0);
+
+            document.getElementById('statCompleted').textContent = completed;
+            document.getElementById('statInProgress').textContent = inProgress;
+            document.getElementById('statDelayed').textContent = delayed;
+            document.getElementById('statNotApproved').textContent = notApproved;
+            document.getElementById('statHouseholds').textContent = `${totalHouseholds.toLocaleString()} / 27,084`;
+            document.getElementById('statBudget').textContent = `${(totalBudget/1000000).toFixed(2)} / 1,292.75 ลบ.`;
+            document.getElementById('statShowing').textContent = `${filteredCommunities.length} / 15 ชุมชน`;
+        }
+
+        // ============================================
+        // ใช้ตัวกรอง
+        // ============================================
+        function applyFilters() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const selectedRegions = Array.from(document.querySelectorAll('.region-filter:checked')).map(cb => cb.value);
+            const railwayLine = document.getElementById('railwayFilter').value;
+            const selectedStatuses = Array.from(document.querySelectorAll('.status-filter:checked')).map(cb => cb.value);
+            const selectedApprovals = Array.from(document.querySelectorAll('.approval-filter:checked')).map(cb => cb.value);
+            const minProgress = parseInt(document.getElementById('progressFilter').value);
+
+            filteredCommunities = allCommunities.filter(c => {
+                const matchSearch = c.name.toLowerCase().includes(searchText) || c.province.toLowerCase().includes(searchText);
+                const matchRegion = selectedRegions.includes(c.region);
+                const matchRailway = railwayLine === 'all' || c.railway_line === railwayLine;
+                const matchStatus = selectedStatuses.includes(c.status);
+                const matchApproval = selectedApprovals.includes(c.approval_status);
+                const matchProgress = c.progress_percent >= minProgress;
+                return matchSearch && matchRegion && matchRailway && matchStatus && matchApproval && matchProgress;
+            });
+
+            refreshMap();
+        }
+
+        function refreshMap() {
+            map.removeLayer(markers);
+            markers = L.markerClusterGroup({
+                chunkedLoading: true,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false,
+                maxClusterRadius: 50,
+                iconCreateFunction: function(cluster) {
+                    const count = cluster.getChildCount();
+                    return L.divIcon({
+                        html: `<div style="background:#1e3c72;color:white;border-radius:50%;width:35px;height:35px;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.3);">${count}</div>`,
+                        className: 'custom-marker',
+                        iconSize: [35, 35]
+                    });
+                }
+            });
+
+            filteredCommunities.forEach(community => {
+                const marker = L.marker([community.lat, community.lng], {
+                    icon: createCustomIcon(community)
+                });
+                marker.bindPopup(createPopupContent(community));
+                marker.communityData = community;
+                markers.addLayer(marker);
+            });
+
+            map.addLayer(markers);
+            updateStatistics();
+            
+            // รีเฟรช Heatmap ถ้าเปิดอยู่
+            if (heatmapVisible) {
+                if (heatmapLayer) map.removeLayer(heatmapLayer);
+                createHeatmap();
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('.region-filter').forEach(cb => cb.checked = true);
+            document.getElementById('railwayFilter').value = 'all';
+            document.querySelectorAll('.status-filter').forEach(cb => cb.checked = true);
+            document.querySelectorAll('.approval-filter').forEach(cb => cb.checked = true);
+            document.getElementById('progressFilter').value = 0;
+            document.getElementById('progressValue').textContent = '0%';
+            filteredCommunities = [...allCommunities];
+            refreshMap();
+        }
+
+        // ============================================
+        // Heatmap
+        // ============================================
+        function toggleHeatmap() {
+            const btn = document.getElementById('heatmapBtn');
+            if (!heatmapVisible) {
+                createHeatmap();
+                heatmapVisible = true;
+                btn.textContent = '🔥 ซ่อน Heatmap';
+                btn.classList.remove('btn-info');
+                btn.classList.add('btn-primary');
+            } else {
+                if (heatmapLayer) { map.removeLayer(heatmapLayer); heatmapLayer = null; }
+                heatmapVisible = false;
+                btn.textContent = '🔥 Heatmap';
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-info');
+            }
+        }
+
+        function createHeatmap() {
+            const heatData = filteredCommunities.map(c => [c.lat, c.lng, c.target_households / 100]);
+            heatmapLayer = L.heatLayer(heatData, {
+                radius: 30, blur: 20, maxZoom: 10, max: 1.0,
+                gradient: {0.0:'blue',0.3:'lime',0.6:'yellow',0.8:'orange',1.0:'red'}
+            }).addTo(map);
+        }
+
+        // ============================================
+        // Timeline Animation
+        // ============================================
+        function filterByYear(year) {
+            currentYear = year;
+            document.getElementById('timelineSlider').value = year;
+            document.getElementById('timelineYear').textContent = year;
+
+            filteredCommunities = allCommunities.filter(c => c.year_start <= year);
+
+            const target = yearlyTargets[year] || 0;
+            const actual = filteredCommunities.reduce((sum, c) => sum + c.completed_households, 0);
+            const progress = ((actual / 27084) * 100).toFixed(1);
+
+            document.getElementById('timelineInfo').innerHTML = 
+                `📅 ปี พ.ศ. ${year} | เป้าหมายสะสม: ${target.toLocaleString()} ครัวเรือน | ผลจริงสะสม (15 ตัวอย่าง): ${actual.toLocaleString()} ครัวเรือน (${progress}%)`;
+
+            refreshMap();
+        }
+
+        function playTimeline() {
+            if (isPlaying) return;
+            isPlaying = true;
+            document.getElementById('playBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+
+            if (currentYear >= 2570) currentYear = 2565;
+
+            timelineInterval = setInterval(() => {
+                currentYear++;
+                if (currentYear > 2570) {
+                    pauseTimeline();
+                    currentYear = 2570;
+                } else {
+                    filterByYear(currentYear);
+                }
+            }, 1500);
+        }
+
+        function pauseTimeline() {
+            isPlaying = false;
+            clearInterval(timelineInterval);
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        function resetTimeline() {
+            pauseTimeline();
+            currentYear = 2570;
+            filterByYear(2570);
+        }
+
+        // ============================================
+        // Dashboard
+        // ============================================
+        function showDashboard() {
+            const modal = document.getElementById('dashboardModal');
+            modal.style.display = 'block';
+
+            const byRegion = {}, byStatus = {'ดำเนินการแล้ว':0,'กำลังดำเนินการ':0,'ยังไม่ดำเนินการ':0}, byRailway = {};
+
+            allCommunities.forEach(c => {
+                if (!byRegion[c.region]) byRegion[c.region] = {count:0,households:0,budget:0};
+                byRegion[c.region].count++;
+                byRegion[c.region].households += c.completed_households;
+                byRegion[c.region].budget += c.budget_used;
+                byStatus[c.status]++;
+                if (!byRailway[c.railway_line]) byRailway[c.railway_line] = {count:0,progress:0};
+                byRailway[c.railway_line].count++;
+                byRailway[c.railway_line].progress += c.progress_percent;
+            });
+
+            let html = `<div class="chart-container">`;
+            
+            // ตามภูมิภาค
+            html += `<div class="chart-box"><h4>🗺️ สรุปตามภูมิภาค (15 ชุมชนตัวอย่าง)</h4>`;
+            for (const [region, data] of Object.entries(byRegion)) {
+                const avg = allCommunities.filter(c => c.region === region).reduce((s,c) => s+c.progress_percent,0) / data.count;
+                const color = getColorByProgress({progress_percent:avg,approval_status:'ได้รับการอนุมัติแล้ว'});
+                html += `<div style="margin-bottom:8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span>${region} (${data.count} ชุมชน)</span><span>${avg.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${avg}%;background:${color};">${avg.toFixed(0)}%</div></div>
+                </div>`;
+            }
+            html += `</div>`;
+
+            // ตามสถานะ
+            html += `<div class="chart-box"><h4>📈 สรุปตามสถานะ</h4>
+                <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>✅ ดำเนินการแล้ว</span><span style="font-weight:bold;color:#28a745;">${byStatus['ดำเนินการแล้ว']} ชุมชน</span></div></div>
+                <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>🚧 กำลังดำเนินการ</span><span style="font-weight:bold;color:#007bff;">${byStatus['กำลังดำเนินการ']} ชุมชน</span></div></div>
+                <div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;"><span>⏳ ยังไม่ดำเนินการ</span><span style="font-weight:bold;color:#dc3545;">${byStatus['ยังไม่ดำเนินการ']} ชุมชน</span></div></div>
+                <hr style="margin:10px 0;">
+                <div style="font-size:12px;">
+                    <p><b>🏠 ครัวเรือนได้ประโยชน์:</b> ${allCommunities.reduce((s,c)=>s+c.completed_households,0).toLocaleString()} / 27,084 (เป้าหมายรวม)</p>
+                    <p><b>💰 งบประมาณใช้ไป (ตัวอย่าง):</b> ${(allCommunities.reduce((s,c)=>s+c.budget_used,0)/1000000).toFixed(2)} ล้านบาท</p>
+                    <p><b>📊 ความก้าวหน้าเฉลี่ย:</b> ${(allCommunities.reduce((s,c)=>s+c.progress_percent,0)/allCommunities.length).toFixed(1)}%</p>
+                </div></div>`;
+
+            html += `</div>`;
+
+            // ตามสายรถไฟ
+            html += `<div class="chart-box" style="grid-column:1/-1;margin-top:10px;"><h4>🚂 สรุปตามสายรถไฟ</h4>`;
+            for (const [line, data] of Object.entries(byRailway)) {
+                const avg = data.progress / data.count;
+                const color = getColorByProgress({progress_percent:avg,approval_status:'ได้รับการอนุมัติแล้ว'});
+                html += `<div style="margin-bottom:8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                        <span>${line} (${data.count} ชุมชน)</span><span>เฉลี่ย ${avg.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${avg}%;background:${color};">${avg.toFixed(0)}%</div></div>
+                </div>`;
+            }
+            html += `</div>`;
+
+            // เป้าหมายรายปี
+            html += `<div class="chart-box" style="grid-column:1/-1;margin-top:10px;"><h4>📅 เป้าหมายรายปี (จากแผนแม่บท)</h4>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;">`;
+            for (const [year, target] of Object.entries(yearlyTargets)) {
+                const color = getColorByYear(parseInt(year));
+                html += `<div style="background:${color};color:white;padding:10px;border-radius:6px;">
+                    <div style="font-size:11px;">พ.ศ. ${year}</div>
+                    <div style="font-size:16px;font-weight:bold;">${target.toLocaleString()}</div>
+                    <div style="font-size:10px;">ครัวเรือน</div>
+                </div>`;
+            }
+            html += `</div><div style="margin-top:10px;padding:8px;background:#fff3cd;border-left:4px solid #ffc107;border-radius:4px;font-size:11px;">
+                ⚠️ <b>ข้อสังเกต:</b> ปี 2570 มีเป้าหมายสูงถึง 12,879 ครัวเรือน (47.5% ของทั้งหมด) อาจมีความเสี่ยงในการบรรลุเป้าหมาย
+            </div></div>`;
+
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        function closeDashboard() {
+            document.getElementById('dashboardModal').style.display = 'none';
+        }
+
+        // ============================================
+        // Export Data
+        // ============================================
+        function exportData() {
+            const exportObj = {
+                metadata: projectData.metadata,
+                export_date: new Date().toISOString(),
+                total_exported: filteredCommunities.length,
+                communities: filteredCommunities
+            };
+            const dataStr = JSON.stringify(exportObj, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `railway_communities_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        // ============================================
+        // Event Listeners
+        // ============================================
+        document.getElementById('progressFilter').addEventListener('input', function(e) {
+            document.getElementById('progressValue').textContent = e.target.value + '%';
+        });
+
+        document.getElementById('timelineSlider').addEventListener('input', function(e) {
+            if (isPlaying) pauseTimeline();
+            filterByYear(parseInt(e.target.value));
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('dashboardModal');
+            if (event.target == modal) modal.style.display = 'none';
+        };
+
+        // ============================================
+        // เริ่มต้นระบบ
+        // ============================================
+        loadData();
+    </script>
+</body>
+</html>
